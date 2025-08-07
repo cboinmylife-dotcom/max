@@ -1,0 +1,1108 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zombie Apocalypse: Top-Down Shooter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #e6e6e6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            width: 100%;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .game-title {
+            font-size: 2.8rem;
+            text-shadow: 0 0 10px #ff5252, 0 0 20px #ff5252;
+            color: #fff;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 25px;
+            font-size: 1.4rem;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 12px 25px;
+            border-radius: 10px;
+            border: 2px solid #ff5252;
+            box-shadow: 0 0 15px rgba(255, 82, 82, 0.4);
+        }
+        
+        .stat-value {
+            color: #ffbd69;
+            font-weight: bold;
+        }
+        
+        .game-area {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+        }
+        
+        canvas {
+            background: #0d0d1a;
+            border-radius: 8px;
+            border: 3px solid #ff5252;
+            box-shadow: 0 0 25px rgba(255, 82, 82, 0.3);
+            flex: 1;
+            height: 500px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 20px;
+            padding: 0 10px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .key {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffbd69;
+            border-radius: 8px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .key kbd {
+            background: #ffbd69;
+            color: #16213e;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .instructions {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 10px;
+            border: 1px solid #4ecca3;
+            max-width: 1000px;
+            text-align: left;
+        }
+        
+        .instructions h3 {
+            color: #4ecca3;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+        
+        .instructions ul {
+            padding-left: 25px;
+            line-height: 1.8;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .highlight {
+            color: #ffbd69;
+            font-weight: bold;
+        }
+        
+        .start-screen, .game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 20, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .game-over-screen {
+            display: none;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #ff5252, #ff8e53);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            margin-top: 30px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 82, 82, 0.4);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 82, 82, 0.6);
+        }
+        
+        .final-score {
+            font-size: 2.5rem;
+            color: #ffbd69;
+            margin: 20px 0;
+        }
+        
+        .zombie-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); text-shadow: 0 0 5px #ff5252; }
+            50% { transform: scale(1.1); text-shadow: 0 0 20px #ff5252; }
+            100% { transform: scale(1); text-shadow: 0 0 5px #ff5252; }
+        }
+        
+        .doom-face {
+            width: 150px;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #ff5252;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .face-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+        
+        .face {
+            font-size: 100px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .damage-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.3);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .orientation-warning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .orientation-warning .rotate-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            animation: rotate 2s infinite linear;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(90deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 2rem;
+            }
+            
+            .stats {
+                font-size: 1.1rem;
+                padding: 8px 15px;
+                gap: 15px;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .doom-face {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .face {
+                font-size: 70px;
+            }
+            
+            .orientation-warning {
+                display: flex;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .orientation-warning {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="orientation-warning">
+        <div class="rotate-icon">🔄</div>
+        <h2>Пожалуйста, поверните устройство</h2>
+        <p>Для лучшего игрового опыта используйте альбомный режим (горизонтальную ориентацию)</p>
+    </div>
+    
+    <div class="game-container">
+        <div class="game-header">
+            <div>
+                <h1 class="game-title">ZOMBIE APOCALYPSE</h1>
+                <p>Top-Down Survival Shooter</p>
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <div>Волна: <span id="wave" class="stat-value">1</span></div>
+                </div>
+                <div class="stat">
+                    <div>Зомби: <span id="zombies" class="stat-value">0</span></div>
+                </div>
+                <div class="stat">
+                    <div>Очки: <span id="score" class="stat-value">0</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <canvas id="gameCanvas"></canvas>
+            <div class="doom-face">
+                <div class="face-container">
+                    <div class="face" id="playerFace">😎</div>
+                    <div class="damage-overlay" id="damageOverlay"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="key">
+                <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 
+                <span> - Движение</span>
+            </div>
+            <div class="key">
+                <kbd>Мышь</kbd> 
+                <span> - Цель и стрельба</span>
+            </div>
+            <div class="key">
+                <kbd>R</kbd> 
+                <span> - Перезарядка</span>
+            </div>
+            <div class="key">
+                <kbd>SHIFT</kbd> 
+                <span> - Ускорение</span>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>Как играть</h3>
+            <ul>
+                <li>Уничтожай зомби и выживай как можно дольше</li>
+                <li>С каждой волной зомби становится больше и они быстрее</li>
+                <li>Следи за патронами - перезаряжайся вовремя (<span class="highlight">R</span>)</li>
+                <li>Используй <span class="highlight">SHIFT</span> для временного ускорения</li>
+                <li>Собирай синие аптечки для лечения</li>
+                <li>За каждого убитого зомби ты получаешь <span class="highlight">10 очков</span></li>
+                <li>Старайся держать дистанцию - если зомби коснется тебя, ты погибнешь!</li>
+                <li>Смотри на лицо персонажа - оно показывает твое состояние здоровья</li>
+            </ul>
+        </div>
+        
+        <div class="start-screen" id="startScreen">
+            <div class="zombie-icon">🧟</div>
+            <h2>TOP-DOWN ZOMBIE SHOOTER</h2>
+            <p>Выживи как можно дольше в зомби-апокалипсисе!</p>
+            <button class="btn" id="startBtn">Начать игру</button>
+        </div>
+        
+        <div class="game-over-screen" id="gameOverScreen">
+            <div class="zombie-icon">☠️</div>
+            <h2>ИГРА ОКОНЧЕНА!</h2>
+            <p>Зомби доели твой мозг...</p>
+            <div class="final-score">Очки: <span id="finalScore">0</span></div>
+            <button class="btn" id="restartBtn">Играть снова</button>
+        </div>
+    </div>
+
+    <script>
+        // Получаем элементы
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const waveDisplay = document.getElementById('wave');
+        const zombiesDisplay = document.getElementById('zombies');
+        const scoreDisplay = document.getElementById('score');
+        const finalScoreDisplay = document.getElementById('finalScore');
+        const playerFace = document.getElementById('playerFace');
+        const damageOverlay = document.getElementById('damageOverlay');
+        const orientationWarning = document.querySelector('.orientation-warning');
+        
+        // Устанавливаем размеры canvas
+        canvas.width = 800;
+        canvas.height = 500;
+        
+        // Игровые переменные
+        let gameRunning = false;
+        let player, bullets, zombies, particles, powerups;
+        let controls = {
+            up: false,
+            down: false,
+            left: false,
+            right: false,
+            shift: false
+        };
+        let mouse = { x: 0, y: 0, clicked: false };
+        let score = 0;
+        let wave = 1;
+        let zombieSpawnRate = 1000;
+        let lastSpawnTime = 0;
+        let ammo = 30;
+        let maxAmmo = 30;
+        let reloading = false;
+        let reloadTime = 2000;
+        let hitEffectTimer = 0;
+        let playerHit = false;
+        let animationFrameId = null;
+        let waveText = {
+            show: false,
+            text: "",
+            timer: 0
+        };
+        
+        // Класс игрока
+        class Player {
+            constructor() {
+                this.x = canvas.width / 2;
+                this.y = canvas.height / 2;
+                this.radius = 20;
+                this.speed = 5;
+                this.baseSpeed = 5;
+                this.color = '#4ecca3';
+                this.health = 100;
+                this.maxHealth = 100;
+            }
+            
+            draw() {
+                // Эффект получения урона
+                let drawColor = this.color;
+                if (hitEffectTimer > 0) {
+                    drawColor = '#ff5252';
+                    hitEffectTimer--;
+                }
+                
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = drawColor;
+                ctx.fill();
+                ctx.closePath();
+                
+                // Рисуем "лицо" игрока
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius * 0.6, 0, Math.PI * 2);
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fill();
+                ctx.closePath();
+                
+                // Рисуем глаза
+                const angle = Math.atan2(mouse.y - this.y, mouse.x - this.x);
+                const eyeRadius = this.radius * 0.2;
+                
+                // Левый глаз
+                ctx.beginPath();
+                ctx.arc(
+                    this.x + Math.cos(angle) * this.radius * 0.3 - Math.sin(angle) * this.radius * 0.2,
+                    this.y + Math.sin(angle) * this.radius * 0.3 + Math.cos(angle) * this.radius * 0.2,
+                    eyeRadius, 0, Math.PI * 2
+                );
+                ctx.fillStyle = 'white';
+                ctx.fill();
+                ctx.closePath();
+                
+                // Правый глаз
+                ctx.beginPath();
+                ctx.arc(
+                    this.x + Math.cos(angle) * this.radius * 0.3 + Math.sin(angle) * this.radius * 0.2,
+                    this.y + Math.sin(angle) * this.radius * 0.3 - Math.cos(angle) * this.radius * 0.2,
+                    eyeRadius, 0, Math.PI * 2
+                );
+                ctx.fillStyle = 'white';
+                ctx.fill();
+                ctx.closePath();
+                
+                // Зрачки
+                ctx.beginPath();
+                ctx.arc(
+                    this.x + Math.cos(angle) * this.radius * 0.5 - Math.sin(angle) * this.radius * 0.2,
+                    this.y + Math.sin(angle) * this.radius * 0.5 + Math.cos(angle) * this.radius * 0.2,
+                    eyeRadius * 0.5, 0, Math.PI * 2
+                );
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fill();
+                ctx.closePath();
+                
+                ctx.beginPath();
+                ctx.arc(
+                    this.x + Math.cos(angle) * this.radius * 0.5 + Math.sin(angle) * this.radius * 0.2,
+                    this.y + Math.sin(angle) * this.radius * 0.5 - Math.cos(angle) * this.radius * 0.2,
+                    eyeRadius * 0.5, 0, Math.PI * 2
+                );
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fill();
+                ctx.closePath();
+            }
+            
+            update() {
+                // Ускорение при зажатом SHIFT
+                this.speed = controls.shift ? this.baseSpeed * 1.7 : this.baseSpeed;
+                
+                // Движение
+                if (controls.up) this.y -= this.speed;
+                if (controls.down) this.y += this.speed;
+                if (controls.left) this.x -= this.speed;
+                if (controls.right) this.x += this.speed;
+                
+                // Границы
+                if (this.x < this.radius) this.x = this.radius;
+                if (this.x > canvas.width - this.radius) this.x = canvas.width - this.radius;
+                if (this.y < this.radius) this.y = this.radius;
+                if (this.y > canvas.height - this.radius) this.y = canvas.height - this.radius;
+            }
+            
+            heal(amount) {
+                this.health = Math.min(this.maxHealth, this.health + amount);
+            }
+            
+            takeDamage() {
+                hitEffectTimer = 20;
+                damageOverlay.style.opacity = '1';
+                setTimeout(() => {
+                    damageOverlay.style.opacity = '0';
+                }, 200);
+            }
+        }
+        
+        // Обновление портрета персонажа
+        function updatePlayerFace() {
+            if (!player) return;
+            
+            if (player.health > 75) {
+                playerFace.textContent = '😎';
+            } else if (player.health > 50) {
+                playerFace.textContent = '😐';
+            } else if (player.health > 25) {
+                playerFace.textContent = '😟';
+            } else {
+                playerFace.textContent = '🤕';
+            }
+            
+            if (playerHit) {
+                playerFace.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    playerFace.style.transform = 'scale(1)';
+                    playerHit = false;
+                }, 100);
+            }
+        }
+        
+        // Класс пули
+        class Bullet {
+            constructor(x, y, angle) {
+                this.x = x;
+                this.y = y;
+                this.radius = 5;
+                this.speed = 10;
+                this.angle = angle;
+                this.color = '#ffbd69';
+                this.distance = 0;
+            }
+            
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.closePath();
+            }
+            
+            update() {
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+                this.distance += this.speed;
+                
+                return this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height || this.distance > 500;
+            }
+        }
+        
+        // Класс зомби
+        class Zombie {
+            constructor() {
+                const side = Math.floor(Math.random() * 4);
+                switch(side) {
+                    case 0: // top
+                        this.x = Math.random() * canvas.width;
+                        this.y = -30;
+                        break;
+                    case 1: // right
+                        this.x = canvas.width + 30;
+                        this.y = Math.random() * canvas.height;
+                        break;
+                    case 2: // bottom
+                        this.x = Math.random() * canvas.width;
+                        this.y = canvas.height + 30;
+                        break;
+                    case 3: // left
+                        this.x = -30;
+                        this.y = Math.random() * canvas.height;
+                        break;
+                }
+                
+                this.radius = 15;
+                this.speed = 0.5 + Math.random() * 0.5 + wave * 0.1;
+                this.color = '#ff5252';
+                this.health = 100;
+            }
+            
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.closePath();
+                
+                // Рисуем глаза зомби
+                ctx.beginPath();
+                ctx.arc(this.x - 5, this.y - 3, 3, 0, Math.PI * 2);
+                ctx.arc(this.x + 5, this.y - 3, 3, 0, Math.PI * 2);
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fill();
+                ctx.closePath();
+            }
+            
+            update() {
+                const dx = player.x - this.x;
+                const dy = player.y - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                this.x += (dx / dist) * this.speed;
+                this.y += (dy / dist) * this.speed;
+                
+                if (dist < this.radius + player.radius) {
+                    player.health -= 0.5;
+                    player.takeDamage();
+                    playerHit = true;
+                    if (player.health <= 0) {
+                        gameOver();
+                    }
+                }
+                
+                return this.health <= 0;
+            }
+        }
+        
+        // Класс аптечки
+        class HealthPack {
+            constructor() {
+                this.x = Math.random() * (canvas.width - 40) + 20;
+                this.y = Math.random() * (canvas.height - 40) + 20;
+                this.radius = 10;
+                this.color = '#4ecca3';
+                this.healAmount = 25;
+                this.lifetime = 10000;
+                this.spawnTime = Date.now();
+            }
+            
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.closePath();
+                
+                // Рисуем плюсик
+                ctx.beginPath();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.moveTo(this.x - 5, this.y);
+                ctx.lineTo(this.x + 5, this.y);
+                ctx.moveTo(this.x, this.y - 5);
+                ctx.lineTo(this.x, this.y + 5);
+                ctx.stroke();
+                ctx.closePath();
+            }
+            
+            update() {
+                return Date.now() - this.spawnTime > this.lifetime;
+            }
+            
+            checkCollision() {
+                const dx = this.x - player.x;
+                const dy = this.y - player.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                if (dist < this.radius + player.radius) {
+                    player.heal(this.healAmount);
+                    return true;
+                }
+                return false;
+            }
+        }
+        
+        // Класс частиц
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 5 + 2;
+                this.speedX = Math.random() * 6 - 3;
+                this.speedY = Math.random() * 6 - 3;
+                this.color = color;
+                this.life = 20;
+            }
+            
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life--;
+                return this.life <= 0;
+            }
+        }
+        
+        // Инициализация игры
+        function initGame() {
+            player = new Player();
+            bullets = [];
+            zombies = [];
+            particles = [];
+            powerups = [];
+            score = 0;
+            wave = 1;
+            ammo = maxAmmo;
+            reloading = false;
+            zombieSpawnRate = 1000;
+            lastSpawnTime = 0;
+            waveText.show = false;
+            updateUI();
+            updatePlayerFace();
+        }
+        
+        // Обновление UI
+        function updateUI() {
+            waveDisplay.textContent = wave;
+            zombiesDisplay.textContent = zombies.length;
+            scoreDisplay.textContent = score;
+        }
+        
+        // Обработка стрельбы
+        function shoot() {
+            if (ammo <= 0) {
+                if (!reloading) {
+                    reload();
+                }
+                return;
+            }
+            
+            if (mouse.clicked) {
+                const angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+                bullets.push(new Bullet(player.x, player.y, angle));
+                ammo--;
+                
+                for (let i = 0; i < 5; i++) {
+                    particles.push(new Particle(
+                        player.x + Math.cos(angle) * 20,
+                        player.y + Math.sin(angle) * 20,
+                        '#ffbd69'
+                    ));
+                }
+                
+                mouse.clicked = false;
+            }
+        }
+        
+        // Перезарядка
+        function reload() {
+            if (ammo >= maxAmmo) return;
+            reloading = true;
+            setTimeout(() => {
+                ammo = maxAmmo;
+                reloading = false;
+            }, reloadTime);
+        }
+        
+        // Проверка столкновений
+        function checkCollisions() {
+            // Пули и зомби
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                for (let j = zombies.length - 1; j >= 0; j--) {
+                    const dx = bullets[i].x - zombies[j].x;
+                    const dy = bullets[i].y - zombies[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (dist < bullets[i].radius + zombies[j].radius) {
+                        zombies[j].health -= 50;
+                        bullets.splice(i, 1);
+                        
+                        // Эффект попадания
+                        for (let k = 0; k < 10; k++) {
+                            particles.push(new Particle(
+                                zombies[j].x,
+                                zombies[j].y,
+                                '#ff5252'
+                            ));
+                        }
+                        
+                        if (zombies[j].health <= 0) {
+                            zombies.splice(j, 1);
+                            score += 10;
+                            
+                            // Дроп аптечки
+                            if (Math.random() < 0.2) {
+                                powerups.push(new HealthPack());
+                            }
+                            
+                            // Эффект смерти
+                            for (let k = 0; k < 15; k++) {
+                                particles.push(new Particle(
+                                    zombies[j].x,
+                                    zombies[j].y,
+                                    '#8b0000'
+                                ));
+                            }
+                        }
+                        
+                        break;
+                    }
+                }
+            }
+            
+            // Аптечки и игрок
+            for (let i = powerups.length - 1; i >= 0; i--) {
+                if (powerups[i].checkCollision()) {
+                    powerups.splice(i, 1);
+                    
+                    // Эффект лечения
+                    for (let j = 0; j < 15; j++) {
+                        particles.push(new Particle(
+                            player.x,
+                            player.y,
+                            '#4ecca3'
+                        ));
+                    }
+                }
+            }
+        }
+        
+        // Спаун зомби
+        function spawnZombies(timestamp) {
+            if (timestamp - lastSpawnTime > zombieSpawnRate) {
+                zombies.push(new Zombie());
+                lastSpawnTime = timestamp;
+                
+                if (zombies.length === 0 && wave < 10) {
+                    wave++;
+                    zombieSpawnRate = Math.max(200, 1000 - wave * 100);
+                    
+                    // Уведомление о новой волне
+                    waveText.show = true;
+                    waveText.text = `ВОЛНА ${wave}`;
+                    waveText.timer = 100;
+                }
+            }
+        }
+        
+        // Игровой цикл
+        function gameLoop(timestamp) {
+            if (!gameRunning) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            player.update();
+            shoot();
+            spawnZombies(timestamp);
+            checkCollisions();
+            
+            // Обновление пуль
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                if (bullets[i].update()) {
+                    bullets.splice(i, 1);
+                }
+            }
+            
+            // Обновление зомби
+            for (let i = zombies.length - 1; i >= 0; i--) {
+                if (zombies[i].update()) {
+                    zombies.splice(i, 1);
+                }
+            }
+            
+            // Обновление аптечек
+            for (let i = powerups.length - 1; i >= 0; i--) {
+                if (powerups[i].update()) {
+                    powerups.splice(i, 1);
+                } else {
+                    powerups[i].draw();
+                }
+            }
+            
+            // Обновление частиц
+            for (let i = particles.length - 1; i >= 0; i--) {
+                if (particles[i].update()) {
+                    particles.splice(i, 1);
+                }
+            }
+            
+            // Отрисовка игровых объектов
+            player.draw();
+            bullets.forEach(bullet => bullet.draw());
+            zombies.forEach(zombie => zombie.draw());
+            particles.forEach(particle => particle.draw());
+            
+            // Отрисовка UI
+            drawUI();
+            
+            // Отрисовка текста волны
+            if (waveText.show) {
+                ctx.fillStyle = 'rgba(255, 189, 105, 0.7)';
+                ctx.font = 'bold 48px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(waveText.text, canvas.width/2, canvas.height/2);
+                waveText.timer--;
+                if (waveText.timer <= 0) {
+                    waveText.show = false;
+                }
+            }
+            
+            updatePlayerFace();
+            updateUI();
+            
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+        
+        // Отрисовка UI
+        function drawUI() {
+            // Панель здоровья
+            ctx.fillStyle = '#333';
+            ctx.fillRect(20, 20, 200, 20);
+            ctx.fillStyle = player.health > 50 ? '#4ecca3' : player.health > 20 ? '#ffbd69' : '#ff5252';
+            ctx.fillRect(20, 20, player.health * 2, 20);
+            ctx.strokeStyle = '#fff';
+            ctx.strokeRect(20, 20, 200, 20);
+            ctx.fillStyle = '#fff';
+            ctx.font = '14px Arial';
+            ctx.fillText(`Здоровье: ${Math.max(0, Math.floor(player.health))}%`, 25, 35);
+            
+            // Панель патронов
+            ctx.fillStyle = '#333';
+            ctx.fillRect(canvas.width - 220, 20, 200, 20);
+            ctx.fillStyle = reloading ? '#ff5252' : ammo > maxAmmo/3 ? '#4ecca3' : '#ffbd69';
+            ctx.fillRect(canvas.width - 220, 20, ammo * (200/maxAmmo), 20);
+            ctx.strokeStyle = '#fff';
+            ctx.strokeRect(canvas.width - 220, 20, 200, 20);
+            ctx.fillStyle = '#fff';
+            ctx.font = '14px Arial';
+            ctx.fillText(`Патроны: ${ammo}/${maxAmmo}`, canvas.width - 215, 35);
+            
+            if (reloading) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('ПЕРЕЗАРЯДКА...', canvas.width/2 - 60, 35);
+            }
+            
+            if (controls.shift) {
+                ctx.fillStyle = 'rgba(78, 204, 163, 0.7)';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('УСКОРЕНИЕ!', canvas.width/2 - 40, 60);
+            }
+        }
+        
+        // Конец игры
+        function gameOver() {
+            gameRunning = false;
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+            gameOverScreen.style.display = 'flex';
+            finalScoreDisplay.textContent = score;
+        }
+        
+        // Обработчики событий
+        startBtn.addEventListener('click', () => {
+            startScreen.style.display = 'none';
+            gameRunning = true;
+            initGame();
+            animationFrameId = requestAnimationFrame(gameLoop);
+        });
+        
+        restartBtn.addEventListener('click', () => {
+            gameOverScreen.style.display = 'none';
+            gameRunning = true;
+            initGame();
+            animationFrameId = requestAnimationFrame(gameLoop);
+        });
+        
+        window.addEventListener('keydown', (e) => {
+            switch(e.key.toLowerCase()) {
+                case 'w':
+                case 'arrowup':
+                    controls.up = true;
+                    break;
+                case 's':
+                case 'arrowdown':
+                    controls.down = true;
+                    break;
+                case 'a':
+                case 'arrowleft':
+                    controls.left = true;
+                    break;
+                case 'd':
+                case 'arrowright':
+                    controls.right = true;
+                    break;
+                case 'shift':
+                    controls.shift = true;
+                    break;
+                case 'r':
+                    if (gameRunning && !reloading) reload();
+                    break;
+            }
+        });
+        
+        window.addEventListener('keyup', (e) => {
+            switch(e.key.toLowerCase()) {
+                case 'w':
+                case 'arrowup':
+                    controls.up = false;
+                    break;
+                case 's':
+                case 'arrowdown':
+                    controls.down = false;
+                    break;
+                case 'a':
+                case 'arrowleft':
+                    controls.left = false;
+                    break;
+                case 'd':
+                case 'arrowright':
+                    controls.right = false;
+                    break;
+                case 'shift':
+                    controls.shift = false;
+                    break;
+            }
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+        });
+        
+        canvas.addEventListener('mousedown', () => {
+            mouse.clicked = true;
+        });
+        
+        canvas.addEventListener('mouseup', () => {
+            mouse.clicked = false;
+        });
+        
+        canvas.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+        
+        // Проверка ориентации
+        function checkOrientation() {
+            if (window.innerHeight > window.innerWidth) {
+                orientationWarning.style.display = 'flex';
+            } else {
+                orientationWarning.style.display = 'none';
+            }
+        }
+        
+        window.addEventListener('resize', checkOrientation);
+        window.addEventListener('load', checkOrientation);
+        
+        // Инициализация при загрузке
+        initGame();
+    </script>
+</body>
+</html>
